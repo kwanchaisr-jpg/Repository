@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>Haier Logistics - ระบบบริหารคิวรถขนส่งสินค้า</title>
     <!-- โหลด Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -78,7 +79,7 @@
         .modal-card {
             animation: modal-fade 0.16s ease-out forwards;
         }
-        #qr-reader-container video {
+        #qr-reader-container video, #gate1-qr-reader video {
             width: 100% !important;
             max-height: 280px;
             object-fit: cover;
@@ -408,7 +409,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">ทะเบียนรถทรานเฟอร์ <span class="text-red-500">*</span></label>
-                        <input type="text" id="reg-plate" required placeholder="เช่น 70-4821 กทม" class="w-full h-9 border border-slate-300 rounded-lg px-3 text-[14px] focus:ring-2 focus:ring-[#005AAB]/20 focus:border-[#005AAB] focus:outline-none">
+                        <input type="text" id="reg-plate" required placeholder="เช่น 70-4821" class="w-full h-9 border border-slate-300 rounded-lg px-3 text-[14px] focus:ring-2 focus:ring-[#005AAB]/20 focus:border-[#005AAB] focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">ประเภทรถทรานเฟอร์ <span class="text-red-500">*</span></label>
@@ -416,6 +417,28 @@
                             <option value="รถทรานเฟอร์รับสินค้าออก">รถทรานเฟอร์รับสินค้าออก</option>
                             <option value="รถทรานเฟอร์ 6 ล้อรับของ">รถทรานเฟอร์ 6 ล้อรับของ</option>
                             <option value="รถทรานเฟอร์ 10 ล้อรับของ">รถทรานเฟอร์ 10 ล้อรับของ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- เพิ่มช่องเลือกภาคและจังหวัดป้ายทะเบียน (จังหวัดที่ใช้บ่อยอยู่บนสุด) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">เลือกภาค <span class="text-slate-400 font-normal">(ช่วยกรองจังหวัด)</span></label>
+                        <select id="reg-plate-region" onchange="populateProvinceDropdown(this.value)" class="w-full h-9 border border-slate-300 rounded-lg px-3 text-[13.5px] bg-white focus:ring-2 focus:ring-[#005AAB]/20 focus:border-[#005AAB] focus:outline-none">
+                            <option value="ALL">ทั้งหมด (ใช้บ่อยขึ้นก่อน)</option>
+                            <option value="POPULAR">★ จังหวัดที่ใช้บ่อย</option>
+                            <option value="EAST">ภาคตะวันออก (7 จังหวัด)</option>
+                            <option value="CENTRAL">ภาคกลาง (22 จังหวัด)</option>
+                            <option value="NORTHEAST">ภาคตะวันออกเฉียงเหนือ (20 จังหวัด)</option>
+                            <option value="NORTH">ภาคเหนือ (9 จังหวัด)</option>
+                            <option value="WEST">ภาคตะวันตก (5 จังหวัด)</option>
+                            <option value="SOUTH">ภาคใต้ (14 จังหวัด)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">จังหวัดป้ายทะเบียน <span class="text-red-500">*</span></label>
+                        <select id="reg-plate-province" required class="w-full h-9 border border-slate-300 rounded-lg px-3 text-[13.5px] bg-white focus:ring-2 focus:ring-[#005AAB]/20 focus:border-[#005AAB] focus:outline-none">
                         </select>
                     </div>
                 </div>
@@ -726,9 +749,34 @@
                 </button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto">
+                <!-- ปุ่มเปิด/ปิดกล้องสแกน QR สำหรับมือถือ รปภ. -->
+                <button type="button" id="btn-gate1-camera" onclick="toggleGate1Camera()" class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[13.5px] font-bold shadow-xs transition flex items-center justify-center space-x-2">
+                    <i id="icon-gate1-camera" class="fa-solid fa-camera text-base"></i>
+                    <span id="text-gate1-camera">เปิดกล้องมือถือสแกน QR ใบผ่านออก</span>
+                </button>
+
+                <!-- กล่องกล้องสแกนสด ป้อม 1 -->
+                <div id="gate1-camera-wrap" class="hidden space-y-2">
+                    <div class="relative rounded-xl overflow-hidden bg-slate-900 min-h-[220px] flex items-center justify-center">
+                        <div id="gate1-qr-reader" class="w-full min-h-[220px] flex items-center justify-center text-slate-400 text-xs">
+                            กำลังเปิดกล้องหลัง...
+                        </div>
+                        <div id="gate1-scanner-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+                            <div class="relative w-[72%] h-[68%] border-2 border-emerald-400/90 rounded-xl shadow-[0_0_0_9999px_rgba(15,23,42,0.42)]">
+                                <div class="scanner-laser-line absolute left-2 right-2 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34d399]"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 text-center">เล็งกล้องไปที่ QR Code บนมือถือคนขับ ระบบจะตรวจสอบอัตโนมัติทันที</p>
+                </div>
+
+                <div id="gate1-camera-error" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์กล้องและเปิดผ่าน <strong>HTTPS (Cloudflare Pages)</strong> หรือพิมพ์รหัส/ทะเบียนด้านล่างแทนครับ
+                </div>
+
                 <form onsubmit="handleGate1Verify(event)" class="flex space-x-2">
-                    <input type="text" id="gate1-search-input" required placeholder="สแกน QR หรือพิมพ์ GP-..., H-001, ทะเบียน..." class="flex-grow h-10 border border-slate-300 rounded-lg px-3 text-[14px] font-num focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 focus:outline-none">
-                    <button type="submit" class="h-10 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[13px] font-semibold shrink-0 transition">
+                    <input type="text" id="gate1-search-input" required placeholder="หรือพิมพ์รหัส GP-..., H-001, ทะเบียน..." class="flex-grow h-10 border border-slate-300 rounded-lg px-3 text-[14px] font-num focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 focus:outline-none">
+                    <button type="submit" class="h-10 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[13px] font-semibold shrink-0 transition">
                         ตรวจสอบ
                     </button>
                 </form>
@@ -849,6 +897,8 @@
     <!-- JAVASCRIPT LOGIC                                                      -->
     <!-- ===================================================================== -->
     <script>
+        const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyfP2OOd0aoZO79hATwE1NmkvjnFkvqPhm1hBDad3UGkqtHQrWe8qydNO2OHhuH3Z5PDA/exec";
+
         const FIREBASE_CONFIG = {
             apiKey: "",
             authDomain: "",
@@ -926,6 +976,8 @@
 
         let firebaseDb = null;
         let isFirebaseConnected = false;
+        let isGasSyncing = false;
+        let gasPollTimer = null;
         let lastAnnouncedEventId = null;
         let pendingPhotoDataUrl = '';
         let pendingPlatePhotoDataUrl = '';
@@ -952,9 +1004,94 @@
             } catch (e) {}
         }
 
+        function updateGasSyncBadge(state) {
+            const syncBadge = document.getElementById('sync-status-badge');
+            const footerNote = document.getElementById('footer-sync-note');
+            if (!syncBadge) return;
+
+            if (state === 'online') {
+                syncBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0 whitespace-nowrap';
+                syncBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>ซิงค์ Google Sheets';
+                if (footerNote) footerNote.textContent = 'เชื่อมต่อ Google Sheets & Drive แล้ว • ซิงค์อัตโนมัติทุกอุปกรณ์';
+            } else if (state === 'syncing') {
+                syncBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-[#005AAB] border border-sky-200/80 shrink-0 whitespace-nowrap';
+                syncBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#0072CE] mr-1.5 animate-ping"></span>กำลังซิงค์ข้อมูล...';
+            } else {
+                syncBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80 shrink-0 whitespace-nowrap';
+                syncBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>ออฟไลน์ (เก็บในเครื่อง)';
+            }
+        }
+
+        async function fetchFromGoogleSheets(isInitial = false) {
+            if (!GAS_WEBAPP_URL || isGasSyncing) return;
+            try {
+                const res = await fetch(`${GAS_WEBAPP_URL}?t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const json = await res.json();
+                if (json && json.ok && Array.isArray(json.data)) {
+                    updateGasSyncBadge('online');
+                    if (json.data.length > 0) {
+                        const incomingStr = JSON.stringify(json.data);
+                        const currentStr = JSON.stringify(truckQueues);
+                        if (incomingStr !== currentStr) {
+                            truckQueues = json.data;
+                            saveQueuesToIDB(truckQueues);
+                            renderAll();
+                        }
+                    } else if (isInitial && truckQueues.length > 0) {
+                        // ชีตเพิ่งสร้างใหม่ยังว่างอยู่ ส่งข้อมูลเริ่มต้นขึ้นไปเก็บ
+                        pushToGoogleSheets();
+                    }
+                }
+            } catch (err) {
+                console.warn('Google Sheets fetch error:', err);
+                updateGasSyncBadge('offline');
+            }
+        }
+
+        async function pushToGoogleSheets() {
+            if (!GAS_WEBAPP_URL) return;
+            isGasSyncing = true;
+            updateGasSyncBadge('syncing');
+            try {
+                const res = await fetch(GAS_WEBAPP_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ data: truckQueues })
+                });
+                const json = await res.json();
+                if (json && json.ok && Array.isArray(json.data)) {
+                    truckQueues = json.data;
+                    saveQueuesToIDB(truckQueues);
+                    updateGasSyncBadge('online');
+                } else {
+                    updateGasSyncBadge('offline');
+                }
+            } catch (err) {
+                console.warn('Google Sheets save error:', err);
+                updateGasSyncBadge('offline');
+            } finally {
+                isGasSyncing = false;
+            }
+        }
+
         function initRealtimeDatabase() {
             const syncBadge = document.getElementById('sync-status-badge');
             const footerNote = document.getElementById('footer-sync-note');
+
+            // เชื่อมต่อ Google Sheets + Drive ผ่าน Apps Script (ฟรี 100%)
+            if (GAS_WEBAPP_URL) {
+                updateGasSyncBadge('syncing');
+                fetchFromGoogleSheets(true);
+                if (gasPollTimer) clearInterval(gasPollTimer);
+                gasPollTimer = setInterval(() => {
+                    if (!document.hidden) fetchFromGoogleSheets(false);
+                }, 6000);
+                return;
+            }
 
             if (!FIREBASE_CONFIG.databaseURL || !window.firebase) {
                 if (syncBadge) {
@@ -1347,6 +1484,10 @@
             updateVoiceStatusBadge();
         }
 
+        let sharedTtsPlayer = null;
+        let isTtsPlayerUnlocked = false;
+        let ttsPlaySessionId = 0;
+
         function updateVoiceStatusBadge() {
             const badge = document.getElementById('voice-status-badge');
             if (!badge) return;
@@ -1355,18 +1496,19 @@
             const speedLabel = `${Number(voiceSettings.speedMultiplier || 1).toFixed(2).replace(/\.00$/, '.0')}x`;
             const targetVoice = voiceSettings.gender === 'male' ? selectedMaleVoice : selectedFemaleVoice;
 
+            if (voiceSettings.gender !== 'male') {
+                badge.textContent = `• เสียงผู้หญิงมาตรฐาน (HD) • ความเร็ว ${speedLabel}`;
+                return;
+            }
+
             if (!('speechSynthesis' in window)) {
                 badge.textContent = `• ${genderLabel} (${speedLabel}) • ระบบเสียงกระดิ่งพร้อมใช้งาน`;
                 return;
             }
 
-            if (voiceSettings.gender === 'female' && !hasTrueFemaleVoice) {
-                badge.textContent = `• เสียงผู้หญิง (ออนไลน์) • ความเร็ว ${speedLabel}`;
-            } else {
-                badge.textContent = targetVoice
-                    ? `• ${genderLabel}: ${targetVoice.name} • ความเร็ว ${speedLabel}`
-                    : `• ${genderLabel} • ความเร็ว ${speedLabel} • ระบบเสียงประกาศภาษาไทยพร้อมใช้งาน`;
-            }
+            badge.textContent = targetVoice
+                ? `• ${genderLabel}: ${targetVoice.name} • ความเร็ว ${speedLabel}`
+                : `• ${genderLabel} • ความเร็ว ${speedLabel} • ระบบเสียงประกาศภาษาไทยพร้อมใช้งาน`;
         }
 
         if ('speechSynthesis' in window) {
@@ -1382,8 +1524,48 @@
                     if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
                 }
             } catch (e) {}
+
+            // ปลดล็อก Audio Element กลางตั้งแต่ผู้ใช้แตะหน้าจอ เพื่อให้เสียงผู้หญิงเล่นได้บนมือถือ (iOS/Android) หลังเสียงกระดิ่ง
+            if (!isTtsPlayerUnlocked) {
+                try {
+                    if (!sharedTtsPlayer) {
+                        sharedTtsPlayer = new Audio();
+                        sharedTtsPlayer.preload = 'auto';
+                    }
+                    sharedTtsPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+                    const p = sharedTtsPlayer.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            sharedTtsPlayer.pause();
+                            isTtsPlayerUnlocked = true;
+                        }).catch(() => {});
+                    } else {
+                        isTtsPlayerUnlocked = true;
+                    }
+                } catch (e) {}
+            }
         }
         document.addEventListener('click', unlockAudioContext, { passive: true });
+        document.addEventListener('touchstart', unlockAudioContext, { passive: true });
+
+        function splitThaiTtsChunks(text, maxLen = 170) {
+            const clean = String(text || '').trim().replace(/\s+/g, ' ');
+            if (!clean) return [];
+            if (clean.length <= maxLen) return [clean];
+            const parts = clean.split(/\s*,\s*/);
+            const chunks = [];
+            let current = '';
+            for (const part of parts) {
+                if ((current + ' ' + part).trim().length <= maxLen) {
+                    current = (current ? current + ' , ' : '') + part;
+                } else {
+                    if (current) chunks.push(current);
+                    current = part;
+                }
+            }
+            if (current) chunks.push(current);
+            return chunks;
+        }
 
         function playChimeAndFemaleSpeech(thaiMessage, customOptions = null) {
             if (!isSoundEnabled) return;
@@ -1421,18 +1603,26 @@
                 }
             } catch (err) {}
 
+            ttsPlaySessionId += 1;
+            const currentSession = ttsPlaySessionId;
+
             if (currentTtsAudio) {
-                try { currentTtsAudio.pause(); currentTtsAudio = null; } catch (e) {}
+                try {
+                    currentTtsAudio.onended = null;
+                    currentTtsAudio.onerror = null;
+                    currentTtsAudio.pause();
+                } catch (e) {}
             }
             if (speechTimer) clearTimeout(speechTimer);
+
             speechTimer = setTimeout(() => {
-                if (!isSoundEnabled) return;
+                if (!isSoundEnabled || currentSession !== ttsPlaySessionId) return;
                 if (!selectedFemaleVoice || !selectedMaleVoice) detectThaiVoices();
 
                 const isMale = activeGender === 'male';
 
                 const speakWithBrowserSynth = () => {
-                    if (!('speechSynthesis' in window) || !isSoundEnabled) return;
+                    if (!('speechSynthesis' in window) || !isSoundEnabled || currentSession !== ttsPlaySessionId) return;
                     try {
                         window.speechSynthesis.cancel();
                         const utterance = new SpeechSynthesisUtterance(thaiMessage);
@@ -1451,7 +1641,7 @@
                         if (isMale) {
                             utterance.pitch = hasDedicatedOppositeVoice ? 0.96 : 0.78;
                         } else {
-                            utterance.pitch = hasDedicatedOppositeVoice ? 1.12 : 1.35;
+                            utterance.pitch = hasDedicatedOppositeVoice ? 1.1 : 1.32;
                         }
 
                         const baseRate = 0.95;
@@ -1462,22 +1652,43 @@
                     } catch (err) {}
                 };
 
-                // ถ้าเลือกเสียงผู้หญิง ให้ใช้เสียงผู้หญิงภาษาไทยออนไลน์ (หรือเสียง Premwadee/Achara ในเครื่องถ้ามี) เพื่อไม่ให้ตกไปเป็นเสียงผู้ชาย Pattara บน Windows
+                // โหมดเสียงผู้หญิง: ใช้เสียงผู้หญิงภาษาไทยมาตรฐานออนไลน์ (เหมือนกันทุกอุปกรณ์ + มีเซิร์ฟเวอร์สำรอง 2 ช่องทาง + สำรองเสียงในเครื่องตอนออฟไลน์)
                 if (!isMale) {
-                    const isMicrosoftPremwadee = selectedFemaleVoice && /premwadee|achara|google/i.test(selectedFemaleVoice.name || '');
-                    if (!isMicrosoftPremwadee) {
-                        try {
-                            const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q=${encodeURIComponent(thaiMessage)}`;
-                            const audio = new Audio(ttsUrl);
-                            audio.playbackRate = Math.min(1.5, Math.max(0.75, activeSpeed));
-                            currentTtsAudio = audio;
-                            audio.onerror = () => speakWithBrowserSynth();
-                            const playPromise = audio.play();
-                            if (playPromise && typeof playPromise.catch === 'function') {
-                                playPromise.catch(() => speakWithBrowserSynth());
+                    const chunks = splitThaiTtsChunks(thaiMessage, 170);
+                    if (chunks.length > 0) {
+                        const player = sharedTtsPlayer || new Audio();
+                        sharedTtsPlayer = player;
+                        currentTtsAudio = player;
+                        const clampedRate = Math.min(1.5, Math.max(0.75, activeSpeed));
+
+                        const playChunk = (chunkIdx, endpointIdx) => {
+                            if (!isSoundEnabled || currentSession !== ttsPlaySessionId) return;
+                            if (chunkIdx >= chunks.length) return;
+
+                            const qText = encodeURIComponent(chunks[chunkIdx]);
+                            const endpoints = [
+                                `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q=${qText}`,
+                                `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q=${qText}`
+                            ];
+
+                            if (endpointIdx >= endpoints.length) {
+                                speakWithBrowserSynth();
+                                return;
                             }
-                            return;
-                        } catch (err) {}
+
+                            player.onended = () => playChunk(chunkIdx + 1, 0);
+                            player.onerror = () => playChunk(chunkIdx, endpointIdx + 1);
+                            player.src = endpoints[endpointIdx];
+                            player.playbackRate = clampedRate;
+
+                            const playPromise = player.play();
+                            if (playPromise && typeof playPromise.catch === 'function') {
+                                playPromise.catch(() => playChunk(chunkIdx, endpointIdx + 1));
+                            }
+                        };
+
+                        playChunk(0, 0);
+                        return;
                     }
                 }
 
@@ -1721,6 +1932,11 @@
 
         function saveData() {
             saveQueuesToIDB(truckQueues);
+
+            if (GAS_WEBAPP_URL) {
+                pushToGoogleSheets();
+                return;
+            }
 
             if (firebaseDb && isFirebaseConnected) {
                 firebaseDb.ref('haier_dock_queues').set(truckQueues).catch((err) => {
@@ -2057,6 +2273,10 @@
                     closeModelScannerModal();
                     return;
                 }
+                if (modalId === 'gate1-modal') {
+                    closeGate1CheckModal();
+                    return;
+                }
                 document.getElementById(modalId).classList.add('hidden');
                 selectedQueueIdForAction = null;
             }
@@ -2079,8 +2299,100 @@
             }
         });
 
+        const POPULAR_PROVINCES = [
+            'ปราจีนบุรี', 'ชลบุรี', 'ฉะเชิงเทรา', 'กรุงเทพมหานคร',
+            'สมุทรปราการ', 'ระยอง', 'สระบุรี', 'นครราชสีมา',
+            'พระนครศรีอยุธยา', 'ปทุมธานี', 'นนทบุรี', 'สมุทรสาคร'
+        ];
+
+        const THAI_PROVINCES_BY_REGION = {
+            EAST: {
+                label: 'ภาคตะวันออก',
+                provinces: ['จันทบุรี', 'ฉะเชิงเทรา', 'ชลบุรี', 'ตราด', 'ปราจีนบุรี', 'ระยอง', 'สระแก้ว']
+            },
+            CENTRAL: {
+                label: 'ภาคกลาง',
+                provinces: [
+                    'กรุงเทพมหานคร', 'กำแพงเพชร', 'ชัยนาท', 'นครนายก', 'นครปฐม', 'นครสวรรค์',
+                    'นนทบุรี', 'ปทุมธานี', 'พระนครศรีอยุธยา', 'พิจิตร', 'พิษณุโลก', 'เพชรบูรณ์',
+                    'ลพบุรี', 'สมุทรปราการ', 'สมุทรสงคราม', 'สมุทรสาคร', 'สระบุรี', 'สิงห์บุรี',
+                    'สุโขทัย', 'สุพรรณบุรี', 'อ่างทอง', 'อุทัยธานี'
+                ]
+            },
+            NORTHEAST: {
+                label: 'ภาคตะวันออกเฉียงเหนือ',
+                provinces: [
+                    'กาฬสินธุ์', 'ขอนแก่น', 'ชัยภูมิ', 'นครพนม', 'นครราชสีมา', 'บึงกาฬ',
+                    'บุรีรัมย์', 'มหาสารคาม', 'มุกดาหาร', 'ยโสธร', 'ร้อยเอ็ด', 'เลย',
+                    'ศรีสะเกษ', 'สกลนคร', 'สุรินทร์', 'หนองคาย', 'หนองบัวลำภู', 'อำนาจเจริญ',
+                    'อุดรธานี', 'อุบลราชธานี'
+                ]
+            },
+            NORTH: {
+                label: 'ภาคเหนือ',
+                provinces: ['เชียงราย', 'เชียงใหม่', 'น่าน', 'พะเยา', 'แพร่', 'แม่ฮ่องสอน', 'ลำปาง', 'ลำพูน', 'อุตรดิตถ์']
+            },
+            WEST: {
+                label: 'ภาคตะวันตก',
+                provinces: ['กาญจนบุรี', 'ตาก', 'ประจวบคีรีขันธ์', 'เพชรบุรี', 'ราชบุรี']
+            },
+            SOUTH: {
+                label: 'ภาคใต้',
+                provinces: [
+                    'กระบี่', 'ชุมพร', 'ตรัง', 'นครศรีธรรมราช', 'นราธิวาส', 'ปัตตานี', 'พังงา',
+                    'พัทลุง', 'ภูเก็ต', 'ยะลา', 'ระนอง', 'สงขลา', 'สตูล', 'สุราษฎร์ธานี'
+                ]
+            }
+        };
+
+        function populateProvinceDropdown(regionKey = 'ALL') {
+            const selectEl = document.getElementById('reg-plate-province');
+            if (!selectEl) return;
+
+            const currentVal = selectEl.value;
+            let html = '<option value="">-- เลือกจังหวัดป้ายทะเบียน --</option>';
+
+            if (regionKey === 'ALL') {
+                html += '<optgroup label="★ จังหวัดที่ใช้บ่อย (ยอดนิยม)">';
+                POPULAR_PROVINCES.forEach(p => {
+                    html += `<option value="${p}">${p}</option>`;
+                });
+                html += '</optgroup>';
+
+                Object.keys(THAI_PROVINCES_BY_REGION).forEach(rKey => {
+                    const group = THAI_PROVINCES_BY_REGION[rKey];
+                    html += `<optgroup label="${group.label}">`;
+                    group.provinces.forEach(p => {
+                        html += `<option value="${p}">${p}</option>`;
+                    });
+                    html += '</optgroup>';
+                });
+            } else if (regionKey === 'POPULAR') {
+                html += '<optgroup label="★ จังหวัดที่ใช้บ่อย (ยอดนิยม)">';
+                POPULAR_PROVINCES.forEach(p => {
+                    html += `<option value="${p}">${p}</option>`;
+                });
+                html += '</optgroup>';
+            } else if (THAI_PROVINCES_BY_REGION[regionKey]) {
+                const group = THAI_PROVINCES_BY_REGION[regionKey];
+                html += `<optgroup label="${group.label}">`;
+                group.provinces.forEach(p => {
+                    html += `<option value="${p}">${p}</option>`;
+                });
+                html += '</optgroup>';
+            }
+
+            selectEl.innerHTML = html;
+            if (currentVal && Array.from(selectEl.options).some(opt => opt.value === currentVal)) {
+                selectEl.value = currentVal;
+            }
+        }
+
         function openRegisterModal() {
             document.getElementById('register-form').reset();
+            const regionEl = document.getElementById('reg-plate-region');
+            if (regionEl) regionEl.value = 'ALL';
+            populateProvinceDropdown('ALL');
             document.getElementById('register-modal').classList.remove('hidden');
         }
 
@@ -2092,9 +2404,15 @@
             event.preventDefault();
             const queueId = getNextQueueId();
 
+            const rawPlate = document.getElementById('reg-plate').value.trim();
+            const selectedProvince = (document.getElementById('reg-plate-province')?.value || '').trim();
+            const fullPlate = (selectedProvince && !rawPlate.includes(selectedProvince))
+                ? `${rawPlate} ${selectedProvince}`.trim()
+                : rawPlate;
+
             const newTruck = {
                 id: queueId,
-                plate: document.getElementById('reg-plate').value.trim(),
+                plate: fullPlate,
                 truckType: document.getElementById('reg-truck-type').value,
                 jobType: document.getElementById('reg-job-type').value,
                 model: document.getElementById('reg-model').value.trim(),
@@ -2440,16 +2758,108 @@
             document.getElementById('gatepass-modal').classList.add('hidden');
         }
 
+        let gate1QrInstance = null;
+        let isGate1CameraActive = false;
+
+        function updateGate1CameraBtnUI() {
+            const btn = document.getElementById('btn-gate1-camera');
+            const icon = document.getElementById('icon-gate1-camera');
+            const text = document.getElementById('text-gate1-camera');
+            if (!btn || !icon || !text) return;
+            if (isGate1CameraActive) {
+                btn.className = 'w-full h-11 rounded-xl bg-red-600 hover:bg-red-500 text-white text-[13.5px] font-bold shadow-xs transition flex items-center justify-center space-x-2';
+                icon.className = 'fa-solid fa-video-slash text-base';
+                text.textContent = 'ปิดกล้องสแกน';
+            } else {
+                btn.className = 'w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[13.5px] font-bold shadow-xs transition flex items-center justify-center space-x-2';
+                icon.className = 'fa-solid fa-camera text-base';
+                text.textContent = 'เปิดกล้องมือถือสแกน QR ใบผ่านออก';
+            }
+        }
+
+        async function startGate1Scanner() {
+            const wrap = document.getElementById('gate1-camera-wrap');
+            const overlay = document.getElementById('gate1-scanner-overlay');
+            const errBox = document.getElementById('gate1-camera-error');
+            if (errBox) errBox.classList.add('hidden');
+            if (overlay) overlay.classList.add('hidden');
+
+            if (typeof Html5Qrcode === 'undefined' || !navigator.mediaDevices || !window.isSecureContext) {
+                if (errBox) errBox.classList.remove('hidden');
+                return;
+            }
+
+            await stopGate1Scanner();
+            if (wrap) wrap.classList.remove('hidden');
+            isGate1CameraActive = true;
+            updateGate1CameraBtnUI();
+
+            try {
+                gate1QrInstance = new Html5Qrcode('gate1-qr-reader');
+                await gate1QrInstance.start(
+                    { facingMode: 'environment' },
+                    {
+                        fps: 12,
+                        aspectRatio: 1.33,
+                        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
+                    },
+                    (decodedText) => {
+                        playScanBeep();
+                        stopGate1Scanner();
+                        const inputEl = document.getElementById('gate1-search-input');
+                        if (inputEl) inputEl.value = String(decodedText || '').trim();
+                        handleGate1Verify({ preventDefault: () => {} });
+                    },
+                    () => {}
+                );
+                if (overlay) overlay.classList.remove('hidden');
+            } catch (e) {
+                await stopGate1Scanner();
+                if (errBox) errBox.classList.remove('hidden');
+            }
+        }
+
+        function stopGate1Scanner() {
+            const wrap = document.getElementById('gate1-camera-wrap');
+            const overlay = document.getElementById('gate1-scanner-overlay');
+            if (overlay) overlay.classList.add('hidden');
+            if (wrap) wrap.classList.add('hidden');
+            isGate1CameraActive = false;
+            updateGate1CameraBtnUI();
+
+            if (!gate1QrInstance) return Promise.resolve();
+            const instance = gate1QrInstance;
+            gate1QrInstance = null;
+            try {
+                if (instance.isScanning) {
+                    return instance.stop().then(() => instance.clear()).catch(() => {});
+                }
+                instance.clear();
+            } catch (e) {}
+            return Promise.resolve();
+        }
+
+        function toggleGate1Camera() {
+            if (isGate1CameraActive) {
+                stopGate1Scanner();
+            } else {
+                startGate1Scanner();
+            }
+        }
+
         function openGate1CheckModal() {
             document.getElementById('gate1-search-input').value = '';
             const res = document.getElementById('gate1-result-area');
             res.innerHTML = '';
             res.classList.add('hidden');
+            const errBox = document.getElementById('gate1-camera-error');
+            if (errBox) errBox.classList.add('hidden');
+            stopGate1Scanner();
             document.getElementById('gate1-modal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('gate1-search-input').focus(), 60);
         }
 
         function closeGate1CheckModal() {
+            stopGate1Scanner();
             document.getElementById('gate1-modal').classList.add('hidden');
         }
 
@@ -3605,6 +4015,7 @@
         window.onload = async function() {
             detectThaiVoices();
             updateVoiceSettingsUI();
+            populateProvinceDropdown('ALL');
 
             // โหลดข้อมูลจาก IndexedDB (ถ้าเพิ่งอัปเกรดจะย้ายข้อมูลเดิมจาก localStorage มาเก็บให้อัตโนมัติ)
             const idbData = await loadQueuesFromIDB();
