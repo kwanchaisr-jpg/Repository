@@ -140,52 +140,54 @@
                         <span id="voice-quick-label" class="hidden lg:inline font-num">หญิง • 1.0x</span>
                     </button>
 
-                    <!-- กล่องตั้งค่าเสียงพูด -->
-                    <div id="voice-settings-popover" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-4 z-50 space-y-3.5 modal-card">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                            <span class="text-[13px] font-semibold text-slate-800">ตั้งค่าเสียงพูดแจ้งเตือน</span>
-                            <button type="button" onclick="closeVoicePopover()" class="text-slate-400 hover:text-slate-600 text-xs">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-
-                        <!-- เลือกเพศเสียง -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5">เพศของเสียงพูด</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" id="btn-gender-female" onclick="setVoiceGender('female')" class="h-8 px-2.5 rounded-lg border text-xs font-semibold transition flex items-center justify-center space-x-1.5">
-                                    <i class="fa-solid fa-venus"></i>
-                                    <span>เสียงผู้หญิง</span>
-                                </button>
-                                <button type="button" id="btn-gender-male" onclick="setVoiceGender('male')" class="h-8 px-2.5 rounded-lg border text-xs font-semibold transition flex items-center justify-center space-x-1.5">
-                                    <i class="fa-solid fa-mars"></i>
-                                    <span>เสียงผู้ชาย</span>
+                    <!-- กล่องตั้งค่าเสียงพูด (แสดงกลางหน้าจอทุกขนาด ไม่ล้นขอบแน่นอน) -->
+                    <div id="voice-settings-popover" onclick="closeVoicePopover()" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+                        <div onclick="event.stopPropagation()" class="w-full max-w-[340px] bg-white rounded-xl border border-slate-200 shadow-2xl p-4 space-y-3.5 modal-card">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-[14px] font-semibold text-slate-800">ตั้งค่าเสียงพูดแจ้งเตือน</span>
+                                <button type="button" onclick="closeVoicePopover()" class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
-                        </div>
 
-                        <!-- เลือกความเร็วฟีล YouTube -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-medium text-slate-600">ความเร็วในการพูด</label>
-                                <span id="voice-speed-readout" class="text-xs font-num font-bold text-[#005AAB]">1.00x</span>
+                            <!-- เลือกเพศเสียง -->
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1.5">เพศของเสียงพูด</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="btn-gender-female" onclick="setVoiceGender('female')" class="h-9 px-2.5 rounded-lg border text-xs font-semibold transition flex items-center justify-center space-x-1.5">
+                                        <i class="fa-solid fa-venus"></i>
+                                        <span>เสียงผู้หญิง</span>
+                                    </button>
+                                    <button type="button" id="btn-gender-male" onclick="setVoiceGender('male')" class="h-9 px-2.5 rounded-lg border text-xs font-semibold transition flex items-center justify-center space-x-1.5">
+                                        <i class="fa-solid fa-mars"></i>
+                                        <span>เสียงผู้ชาย</span>
+                                    </button>
+                                </div>
                             </div>
-                            <input id="voice-speed-slider" type="range" min="0.75" max="1.5" step="0.05" value="1" oninput="setVoiceSpeed(this.value)" class="w-full accent-[#005AAB] cursor-pointer">
-                            <div class="grid grid-cols-5 gap-1 mt-2">
-                                <button type="button" onclick="setVoiceSpeed(0.75)" class="speed-preset py-1 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="0.75">0.75x</button>
-                                <button type="button" onclick="setVoiceSpeed(1)" class="speed-preset py-1 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1">1x</button>
-                                <button type="button" onclick="setVoiceSpeed(1.15)" class="speed-preset py-1 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1.15">1.15x</button>
-                                <button type="button" onclick="setVoiceSpeed(1.25)" class="speed-preset py-1 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1.25">1.25x</button>
-                                <button type="button" onclick="setVoiceSpeed(1.5)" class="speed-preset py-1 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1.5">1.5x</button>
-                            </div>
-                        </div>
 
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <button type="button" onclick="resetVoiceSettings()" class="text-xs text-slate-500 hover:text-slate-700 font-medium">ค่าเริ่มต้น</button>
-                            <button type="button" onclick="testFemaleVoice()" class="h-8 px-3 rounded-lg bg-[#005AAB] hover:bg-[#0072CE] text-white text-xs font-semibold transition flex items-center space-x-1">
-                                <i class="fa-solid fa-play text-[10px]"></i>
-                                <span>ฟังตัวอย่าง</span>
-                            </button>
+                            <!-- เลือกความเร็วฟีล YouTube -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="text-xs font-medium text-slate-600">ความเร็วในการพูด</label>
+                                    <span id="voice-speed-readout" class="text-xs font-num font-bold text-[#005AAB]">1.00x</span>
+                                </div>
+                                <input id="voice-speed-slider" type="range" min="0.75" max="1.5" step="0.05" value="1" oninput="setVoiceSpeed(this.value)" class="w-full accent-[#005AAB] cursor-pointer">
+                                <div class="grid grid-cols-5 gap-1 mt-2">
+                                    <button type="button" onclick="setVoiceSpeed(0.75)" class="speed-preset py-1.5 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="0.75">0.75x</button>
+                                    <button type="button" onclick="setVoiceSpeed(1)" class="speed-preset py-1.5 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1">1x</button>
+                                    <button type="button" onclick="setVoiceSpeed(1.15)" class="speed-preset py-1.5 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1.15">1.15x</button>
+                                    <button type="button" onclick="setVoiceSpeed(1.25)" class="speed-preset py-1.5 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1.25">1.25x</button>
+                                    <button type="button" onclick="setVoiceSpeed(1.5)" class="speed-preset py-1.5 rounded text-[11px] font-num font-medium border border-slate-200 hover:border-[#005AAB] hover:text-[#005AAB] transition" data-speed="1.5">1.5x</button>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <button type="button" onclick="resetVoiceSettings()" class="text-xs text-slate-500 hover:text-slate-700 font-medium">ค่าเริ่มต้น</button>
+                                <button type="button" onclick="testFemaleVoice()" class="h-9 px-3.5 rounded-lg bg-[#005AAB] hover:bg-[#0072CE] text-white text-xs font-semibold transition flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-play text-[10px]"></i>
+                                    <span>ฟังตัวอย่าง</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -470,7 +472,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">เบอร์โทรศัพท์ <span class="text-red-500">*</span></label>
-                        <input type="tel" id="reg-phone" required placeholder="เช่น 081-234-5678" class="w-full h-9 border border-slate-300 rounded-lg px-3 text-[14px] font-num focus:ring-2 focus:ring-[#005AAB]/20 focus:border-[#005AAB] focus:outline-none">
+                        <input type="tel" id="reg-phone" required inputmode="numeric" maxlength="12" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" title="กรุณากรอกเบอร์โทรศัพท์ตัวเลข 10 หลัก เช่น 081-234-5678" oninput="formatPhoneInput(this)" placeholder="เช่น 081-234-5678" class="w-full h-9 border border-slate-300 rounded-lg px-3 text-[14px] font-num focus:ring-2 focus:ring-[#005AAB]/20 focus:border-[#005AAB] focus:outline-none">
                     </div>
                 </div>
 
@@ -2398,6 +2400,17 @@
 
         function closeRegisterModal() {
             document.getElementById('register-modal').classList.add('hidden');
+        }
+
+        function formatPhoneInput(input) {
+            const digits = input.value.replace(/\D/g, '').slice(0, 10);
+            let formatted = digits;
+            if (digits.length > 6) {
+                formatted = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+            } else if (digits.length > 3) {
+                formatted = `${digits.slice(0, 3)}-${digits.slice(3)}`;
+            }
+            input.value = formatted;
         }
 
         function handleRegisterSubmit(event) {
